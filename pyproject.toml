@@ -1,6 +1,6 @@
-[build_system]
+[build-system]
 requires = ["setuptools>=68"]
-build_backend = "setuptools.build_meta"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "docai"
