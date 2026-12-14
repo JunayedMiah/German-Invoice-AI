@@ -1,0 +1,12 @@
+__pychache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+.env
+*.db
+data/inbox/
+data/eval/*.pdf
+data/real/
+data/synthetic/
+*.egg-info/
