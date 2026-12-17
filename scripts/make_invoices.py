@@ -10,7 +10,7 @@ Usage:
 import argparse
 import json
 import random
-from datetime import date, timedelta 
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -93,9 +93,9 @@ def draw(inv: dict, path: Path, layout: str) -> None:
         line(f"Belegnummer {inv['invoice_number']} ausgestellt am {d}")
         
     y -= 10
-    line("Pos. Bezeichnung           Menge    Einzelpreis     Gesamt")
+    line("Pos. Bezeichnung                Menge            Einzelpreis       Gesamt")
     for n, (name, qty, price, total) in enumerate(inv["lines"], 1):
-        line(f"{n}       {name:<32}  {qty:>3}  {money(price):>10} €    {money(total):>9} €")
+        line(f"{n}       {name:<32}      {qty:>3}        {money(price):>10} €      {money(total):>9} €")
     
     y -= 10
     
@@ -109,9 +109,9 @@ def draw(inv: dict, path: Path, layout: str) -> None:
         line(f"zzgl. USt. {rate} % {money(inv['vat_amount'])} €")
         line(f"Rechnungsbetrag: {money(inv['gross_amount'])} €" , size=12)
     else:
-        line(f"Zwischensumme  .......... {money(inv['net_amount'])} EUR")
-        line(f"Umsatzsteuer ({rate}%) ........ {money(inv['vat_amount'])} EUR")
-        line(f"Zu zahlen ........... {money(inv['gross_amount'])} EUR", size=12)
+        line(f"Zwischensumme  .................. {money(inv['net_amount'])} EUR")
+        line(f"Umsatzsteuer ({rate}%) .......... {money(inv['vat_amount'])} EUR")
+        line(f"Zu zahlen ....................... {money(inv['gross_amount'])} EUR", size=12)
     
     y -= 20
     line("Zahlbar innerhalb von 14 Tagen ohne Abzug.")
