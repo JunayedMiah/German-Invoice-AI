@@ -14,7 +14,7 @@ class Invoice(BaseModel):
     net_amount: Decimal = Field(description="Nettobetrag")
     vat_rate: Decimal = Field(description="MwSt-Satz in percent, e.g. 19")
     vat_amount: Decimal = Field(description="MwSt-Betrag")
-    gross_amount: Decimal= Field(description="Bruttobetrag / Gesambetrag")
+    gross_amount: Decimal= Field(description="Bruttobetrag / Gesamtbetrag")
     currency: str = "EUR"
 
 

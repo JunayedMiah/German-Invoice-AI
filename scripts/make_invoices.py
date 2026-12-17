@@ -46,7 +46,7 @@ def spaced(iban: str) -> str:
 def make_invoice(rng: random.Random, i:int) -> dict:
     vat_rate = rng.choice([Decimal("19"), Decimal("19"), Decimal("7")])
     lines = []
-    for name, price in rng.samples(ITEMS, rng.randint(1, 4)):
+    for name, price in rng.sample(ITEMS, rng.randint(1, 4)):
         qty = rng.randint(1, 12)
         lines.append((name, qty, Decimal(str(price)), (Decimal(str(price)) * qty).quantize(CENT)))
     net = sum(line[3] for line in lines)
@@ -94,7 +94,7 @@ def draw(inv: dict, path: Path, layout: str) -> None:
         
     y -= 10
     line("Pos. Bezeichnung           Menge    Einzelpreis     Gesamt")
-    for n, (name, qty, price, total) in enumerate(inv["Lines"], 1):
+    for n, (name, qty, price, total) in enumerate(inv["lines"], 1):
         line(f"{n}       {name:<32}  {qty:>3}  {money(price):>10} €    {money(total):>9} €")
     
     y -= 10
@@ -121,4 +121,35 @@ def draw(inv: dict, path: Path, layout: str) -> None:
     
 def generate(n: int, out:Path, seed: int=7) -> None:
     rng = random.Random(seed)
-    out.mkdir
+    out.mkdir(parents=True, exist_ok=True)
+    labels = {}
+    for i in range(n):
+        inv = make_invoice(rng, i)
+        layout = "ABC"[i%3]
+        name =f"rechnung_{i:03d}_{layout}.pdf"
+        draw(inv, out / name, layout)
+        labels[name] = {
+            "invoice_number": inv["invoice_number"],
+            "invoice_date": inv["invoice_date"].isoformat(),
+            "seller_name": inv["seller_name"],
+            "seller_vat_id": inv["seller_vat_id"],
+            "iban": inv["iban"],
+            "net_amount": str(inv["net_amount"]),
+            "vat_rate": str(inv["vat_rate"]),
+            "vat_amount": str(inv["vat_amount"]),
+            "gross_amount": str(inv["gross_amount"]),
+            "currency": "EUR",
+        }
+    (out / "labels.json").write_text(json.dumps(labels, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Wwrote {n} invoices and labels.json to {out}")
+    
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--n", type=int, default=30)
+    parser.add_argument("--out", type=Path, default=Path("data/synthetic"))
+    parser.add_argument("--seed", type=int , default=7)
+    args = parser.parse_args()
+    generate(args.n, args.out, args.seed)
+
+if __name__ == "__main__":
+    main()
