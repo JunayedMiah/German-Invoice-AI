@@ -57,7 +57,7 @@ def make_invoice(rng: random.Random, i:int) -> dict:
         "invoice_date": date(2026, 1, 1) + timedelta(days=rng.randint(0, 300)),
         "seller_name": rng.choice(SELLERS),
         "buyer": rng.choice(BUYERS),
-        "seller_vat_id": f"DE{rng.randint(1000000000, 999999999999)}",
+        "seller_vat_id": f"DE{rng.randint(100000000, 999999999)}",
         "iban": make_iban(rng),
         "lines": lines,
         "net_amount": net, "vat_rate": vat_rate, "vat_amount": vat, "gross_amount": gross,
@@ -84,7 +84,7 @@ def draw(inv: dict, path: Path, layout: str) -> None:
     if layout == "A":
         line("RECHNUNG", size= 16, gap=24)
         line(f"Rechnungsnummer: {inv['invoice_number']}")
-        line(f"Rechnungsnummer: {d}")
+        line(f"Rechnungsdatum: {d}")
     elif layout == "B":
         line(f"Rechnung Nr. {inv['invoice_number']}", size=14, gap=22)
         line(f"Datum: {d}")
