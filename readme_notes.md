@@ -1,0 +1,99 @@
+# README notes: German Invoice AI
+
+Collected while building the project. Everything here really happened or was measured;
+use it to write the final README. Fill in the `[ ]` placeholders after the evaluation (chapter 7).
+
+---
+
+## Results (to fill in after evaluation on real invoices)
+
+| Method | Field accuracy | Invoices fully correct | Time / invoice | Cost |
+| --- | --- | --- | --- | --- |
+| Regex baseline | [ ] | [ ] | [ ] | 0 |
+| Qwen 2.5 7B (Ollama, local) | [ ] | [ ] | [ ] | 0 |
+| OpenAI (optional) | [ ] | [ ] | [ ] | [ ] |
+
+Synthetic sanity check (not for the README headline): regex reads layouts A and B perfectly
+(20/20 invoices) and fails on all 10 invoices of layout C, which uses unfamiliar labels
+("Belegnummer", "Zwischensumme", "Zu zahlen", "Umsatzsteuer (19%)").
+The LLM reads layout C without any new rules.
+
+---
+
+## Engineering decisions (each one has a reason)
+
+- **Money as `Decimal`, never `float`.** `0.1 + 0.2 != 0.3` in binary floats; invoice totals must be exact.
+- **Validation like an accountant.** The LLM can misread digits, so every invoice is checked:
+  net + VAT = gross (2-cent tolerance for rounding), VAT rate in {0, 7, 19},
+  VAT amount = net x rate, date not in the future, IBAN checksum (ISO 13616, mod 97),
+  USt-IdNr. format (DE + 9 digits). Problems send the invoice to a review queue instead of rejecting it.
+- **What validation cannot catch:** a wrong invoice number, buyer and seller swapped,
+  all amounts wrong in the same proportion. That is why a separate evaluation against labels is needed.
+- **Duplicate detection by content, not by file name.** SHA-256 of the PDF bytes, checked before the
+  (expensive) LLM call, plus a UNIQUE constraint in the database as the last line of defence.
+- **LLM retry with feedback.** If the JSON is invalid, the model sees its own answer and the exact
+  Pydantic error message, and gets one more try. Plain "try again" tends to repeat the same mistake.
+- **`temperature=0` and JSON mode** for repeatable, parseable answers.
+- **One source of truth for the prompt schema.** The JSON schema in the prompt is generated from the
+  Pydantic model, including field descriptions, so prompt and code cannot drift apart.
+- **Local LLM (Ollama) by default, for GDPR.** Invoices contain names, addresses and IBANs; with a local
+  model nothing leaves the machine. Switching to OpenAI is a `.env` change, no code change.
+- **Dependency injection for testability.** The LLM client, the database and "today" can be passed in,
+  so tests run offline, free and deterministic with a fake LLM client (21 tests).
+
+---
+
+## Stories worth telling (real bugs and fixes)
+
+1. **The silently empty review queue.** A typo in a status string (`"need_review"`) made the review queue
+   return an empty list, with no error. Fixed by replacing the strings with a `StrEnum` (`Status.OK`,
+   `Status.NEEDS_REVIEW`) and one `status_for()` function. A typo now fails loudly, and the API rejects
+   an unknown status with HTTP 422 ("Input should be 'ok' or 'needs_review'").
+
+2. **The blocked server (measured).** The upload endpoint was `async` but called the slow, synchronous
+   pipeline directly, which blocked the event loop. While one invoice was processed (fake LLM taking 4 s),
+   `/health` answered only after **3.5 s**. After moving the pipeline into a thread with
+   `run_in_threadpool`, `/health` answered in **0.005 s**.
+
+3. **Safe retries (idempotency), found by accident.** During a slow LLM call I reloaded the browser.
+   The server finished the job anyway and saved the invoice, but nobody saw the 201. My retry returned
+   **409 in about one second** instead of creating a duplicate, because duplicates are detected by content
+   hash. Without that check, the invoice would have been stored (and possibly paid) twice.
+
+4. **The `setdefault` trap.** `state.setdefault("store", InvoiceStore())` looked correct and all tests
+   passed, but Python evaluates arguments before the call, so a real database file was created during
+   every test run. Fixed with an explicit `if "store" not in state:`. Lesson: passing tests are not proof;
+   check side effects too.
+
+5. **Clear errors when the LLM is down.** If Ollama is not running (or times out), the API returns
+   **503 Service Unavailable** with "LLM server is not reachable. Is Ollama running?" instead of a
+   meaningless 500. Tools like n8n can treat 503 as temporary and retry. A failed attempt leaves no
+   half-written data behind.
+
+6. **How the LLM tells seller from buyer.** Both company names appear on the invoice. The LLM uses the
+   field description in the schema ("company that issued the invoice"), the German word "An:"
+   (= recipient) and the usual letterhead layout. The regex baseline can only guess "first line".
+
+---
+
+## SQLite vs PostgreSQL (things learned the hard way)
+
+- SQLite does **not enforce foreign keys** unless `PRAGMA foreign_keys=ON` is set on every connection.
+- SQLite stores `Numeric` internally as floating point; SQLAlchemy converts back to `Decimal` on read.
+  PostgreSQL `NUMERIC` is exact.
+- SQLite does not store time zones; timestamps are written in UTC by the code.
+- Conclusion: SQLite for development and this demo, PostgreSQL for production money data.
+  Switching is a `DATABASE_URL` change.
+
+---
+
+## Limitations and next steps
+
+- **Background jobs for slow processing:** return `202 Accepted` with a job id immediately, let clients
+  poll `GET /jobs/{id}`. Avoids users reloading during long LLM calls.
+- **OCR** for scanned PDFs (currently rejected with a clear 422 message).
+- **Line items** in a second table with a foreign key to invoices.
+- **Invoices with several VAT rates** (7 % and 19 % on one invoice) are not supported yet.
+- **Migrations with Alembic** instead of `create_all`, so the schema can change without deleting data.
+- **Prompt evaluation discipline:** keep a held-out set of real invoices that is only used once,
+  after the prompt is final (the same mistake as tuning on the test set).
