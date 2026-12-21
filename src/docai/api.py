@@ -1,4 +1,5 @@
 """Step 5: a small API, so other tools (n8n, a website) can send invoices."""
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, UploadFile
@@ -25,6 +26,7 @@ async def lifespan(app: FastAPI):
     yield
     state.clear()
 
+
 app = FastAPI(title="German Invoice AI", version="1.0.0", lifespan=lifespan)
 
 
@@ -41,14 +43,15 @@ async def upload_invoice(file: UploadFile) -> dict:
     try:
         # process_pdf wwaits seconds for the LLM; a thread keeps the server free for other requests
         result = await run_in_threadpool(
-            process_pdf, file.filename, pdf_bytes, state["extractor"], state["store"])   
+            process_pdf, file.filename, pdf_bytes, state["extractor"], state["store"]
+        )
     except DuplicateInvoiceError as e:
         raise HTTPException(409, str(e)) from e
     except (PDFReadError, ExtractionError) as e:
         raise HTTPException(422, str(e)) from e
     except APIConnectionError as e:
         raise HTTPException(503, "LLM Server is not reachable. Is Ollama running?") from e
-    
+
     return result.__dict__
 
 

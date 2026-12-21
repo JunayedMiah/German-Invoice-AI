@@ -1,4 +1,5 @@
 """The shape of one invoice means what we want to extract from every PDF"""
+
 from datetime import date
 from decimal import Decimal
 
@@ -14,11 +15,12 @@ class Invoice(BaseModel):
     net_amount: Decimal = Field(description="Nettobetrag")
     vat_rate: Decimal = Field(description="MwSt-Satz in percent, e.g. 19")
     vat_amount: Decimal = Field(description="MwSt-Betrag")
-    gross_amount: Decimal= Field(description="Bruttobetrag / Gesamtbetrag")
+    gross_amount: Decimal = Field(description="Bruttobetrag / Gesamtbetrag")
     currency: str = "EUR"
 
 
 FIELDS = list(Invoice.model_fields)
 
-class ExtractionError(Exception): 
+
+class ExtractionError(Exception):
     """The extractor could not produce a valid Invoice."""

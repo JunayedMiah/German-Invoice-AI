@@ -1,4 +1,5 @@
 """Connects all steps: PDF -> text -> extraction -> validation -> database."""
+
 import hashlib
 from dataclasses import dataclass
 
@@ -28,22 +29,22 @@ def process_pdf(
     file_hash = hashlib.sha256(pdf_bytes).hexdigest()
     if store.exists(file_hash):
         raise DuplicateInvoiceError(f"{file_name} was already processed")
-    
+
     # extract details from PDF
     text = pdf_to_text(pdf_bytes)
-    
+
     # Extract invoice by LLM
     result = extractor.extract(text)
-    
+
     # Examine Invoice whether it has issue or not
     issues = check_invoice(result.invoice)
-    
+
     # store data on Database
     new_id = store.save(file_name, file_hash, result.invoice, issues)
-    
+
     return ProcessResult(
-        id =new_id,
+        id=new_id,
         status="ok" if not issues else "needs_review",
         issues=issues,
-        invoice=result.invoice.model_dump(mode="json")
+        invoice=result.invoice.model_dump(mode="json"),
     )
