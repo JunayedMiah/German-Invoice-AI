@@ -141,7 +141,7 @@ def generate(n: int, out:Path, seed: int=7) -> None:
             "currency": "EUR",
         }
     (out / "labels.json").write_text(json.dumps(labels, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Wwrote {n} invoices and labels.json to {out}")
+    print(f"Wrote {n} invoices and labels.json to {out}")
     
 def main() -> None:
     parser = argparse.ArgumentParser()
