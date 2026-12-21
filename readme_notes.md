@@ -74,6 +74,8 @@ The LLM reads layout C without any new rules.
    field description in the schema ("company that issued the invoice"), the German word "An:"
    (= recipient) and the usual letterhead layout. The regex baseline can only guess "first line".
 
+7. **Bad file vs. bad environment.** The batch CLI catches errors per file, so one broken PDF goes to failed/ and the rest     continue. But if the LLM server is down, every file would fail for a reason that is not its fault. So APIConnectionError    is handled separately: stop the batch, leave all files in the inbox, exit with code 1 so schedulers notice. Re-running      after starting Ollama just works.
+
 ---
 
 ## SQLite vs PostgreSQL (things learned the hard way)
