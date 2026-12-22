@@ -99,3 +99,6 @@ The LLM reads layout C without any new rules.
 - **Migrations with Alembic** instead of `create_all`, so the schema can change without deleting data.
 - **Prompt evaluation discipline:** keep a held-out set of real invoices that is only used once,
   after the prompt is final (the same mistake as tuning on the test set).
+
+## test:
+- Boundary tests for the 2-cent rounding tolerance (119.02 accepted, 119.03 flagged). Changing > to >= breaks them, so the exact limit is protected.
