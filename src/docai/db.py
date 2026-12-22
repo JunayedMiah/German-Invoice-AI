@@ -2,6 +2,7 @@
 
 import json
 from datetime import UTC, datetime
+from enum import StrEnum
 
 from sqlalchemy import (
     Column,
@@ -20,6 +21,18 @@ from sqlalchemy import (
 
 from . import config
 from .schema import Invoice
+
+
+class Status(StrEnum):
+    """The only two states an invoice can have. Use these instead of typing the words."""
+    
+    OK = "ok"
+    NEEDS_REVIEW = "needs_review"
+
+
+def status_for(issues: list[str]) -> Status:
+    """The one place that decides: no problems -> OK, otherwise -> NEEDS_REVIEW."""
+    return Status.OK if not issues else Status.NEEDS_REVIEW
 
 metadata = MetaData()
 
@@ -60,14 +73,14 @@ class InvoiceStore:
             **invoice.model_dump(),
             "file_name": file_name,
             "file_hash": file_hash,
-            "status": "ok" if not issues else "needs_review",
+            "status": status_for(issues),
             "issues": json.dumps(issues, ensure_ascii=False),
             "created_at": datetime.now(UTC),
         }
         with self.engine.begin() as conn:  # begin() = commit at the end, rollback on error
             return conn.execute(insert(invoices).values(**row)).inserted_primary_key[0]
 
-    def list_invoices(self, status: str | None = None) -> list[dict]:
+    def list_invoices(self, status: Status | None = None) -> list[dict]:
         query = select(invoices).order_by(invoices.c.id.desc())
         if status:
             query = query.where(invoices.c.status == status)

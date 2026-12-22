@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from openai import APIConnectionError
 
-from .db import InvoiceStore
+from .db import InvoiceStore, Status
 from .llm_extractor import LLMExtractor
 from .pdf_text import PDFReadError
 from .pipeline import DuplicateInvoiceError, process_pdf
@@ -56,6 +56,6 @@ async def upload_invoice(file: UploadFile) -> dict:
 
 
 @app.get("/invoices")
-def list_invoices(status: str | None = None) -> list[dict]:
+def list_invoices(status: Status | None = None) -> list[dict]:
     """status = needs_review shows the manual review queuee."""
     return state["store"].list_invoices(status)

@@ -3,7 +3,7 @@
 import hashlib
 from dataclasses import dataclass
 
-from .db import InvoiceStore
+from .db import InvoiceStore, Status, status_for
 from .llm_extractor import LLMExtractor
 from .pdf_text import pdf_to_text
 from .validation import check_invoice
@@ -16,7 +16,7 @@ class DuplicateInvoiceError(Exception):
 @dataclass
 class ProcessResult:
     id: int
-    status: str
+    status: Status
     issues: list[str]
     invoice: dict
 
@@ -44,7 +44,7 @@ def process_pdf(
 
     return ProcessResult(
         id=new_id,
-        status="ok" if not issues else "needs_review",
+        status=status_for(issues),
         issues=issues,
         invoice=result.invoice.model_dump(mode="json"),
     )

@@ -10,15 +10,16 @@ from pydantic import ValidationError
 from . import config
 from .schema import ExtractionError, Invoice
 
-SYSTEM_PROMPT = """Du bist ein System zur Datenextrataction aus deutschen Rechnungen.
-Antworte ausschließlich mit einem JSON-Objekt, das diesem JSON-Schema entspricht:{schema}
+SYSTEM_PROMPT = """Du bist ein System zur Datenextraktion aus deutschen Rechnungen.
+Antworte ausschließlich mit einem JSON-Objekt, das diesem JSON-Schema entspricht:
+{schema}
 
 Regeln:
-- Beträge als Zahl mit Punkt als Dezimaltrennzeichen, z.B. 1234.56 (nicht "1.234,56 euro).
+- Beträge als Zahl mit Punkt als Dezimaltrennzeichen, z.B. 1234.56 (nicht "1.234,56 EUR").
 - Datum im Format YYYY-MM-DD.
 - vat_rate in Prozent, z.B. 19.
-- IBAN und USt-IdNr. ohne leerzeichen.
-- WWenn ein Feld nicht in der Rechnung steht: null. Erfinde nichts."""
+- IBAN und USt-IdNr. ohne Leerzeichen.
+- Wenn ein Feld nicht in der Rechnung steht: null. Erfinde nichts."""
 
 
 @dataclass
