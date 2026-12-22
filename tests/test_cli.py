@@ -15,7 +15,7 @@ NAME = "rechnung_002_C.pdf"
 
 class DownLLMClient(FakeLLMClient):
     """Behave like an LLM server that is switched off."""
-    
+
     def _create(self, **kwargs):
         raise APIConnectionError(request=httpx.Request("POST", "http://localhost:11434"))
 
@@ -41,12 +41,12 @@ def test_good_file_to_processed_bad_file_to_failed(monkeypatch, inbox, tmp_path,
     run_cli(monkeypatch, inbox, tmp_path, fake_client_for(NAME))
     assert (inbox / "processed" / NAME).exists()
     assert (inbox / "failed" / "kaputt.pdf").exists()
-    assert list(inbox.glob("*.pdf")) == []   # inbox is empty afterwards
+    assert list(inbox.glob("*.pdf")) == []  # inbox is empty afterwards
 
 
 def test_llm_down_keeps_files_in_inbox(monkeypatch, inbox, tmp_path):
     with pytest.raises(SystemExit) as stop:
         run_cli(monkeypatch, inbox, tmp_path, DownLLMClient([]))
     assert stop.value.code == 1
-    assert (inbox / NAME).exists()      # not moved to failed/: the file is fine, the server is not
+    assert (inbox / NAME).exists()  # not moved to failed/: the file is fine, the server is not
     assert not (inbox / "failed" / NAME).exists()
