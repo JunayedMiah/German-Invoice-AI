@@ -4,6 +4,7 @@ Collected while building the project. Everything here really happened or was mea
 use it to write the final README. Fill in the `[ ]` placeholders after the evaluation (chapter 7).
 
 ---
+## [![CI](https://github.com/JunayedMiah/German-Invoice-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/JunayedMiah/German-Invoice-AI/actions/workflows/ci.yml)
 
 ## Results (to fill in after evaluation on real invoices)
 
