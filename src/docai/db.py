@@ -25,7 +25,7 @@ from .schema import Invoice
 
 class Status(StrEnum):
     """The only two states an invoice can have. Use these instead of typing the words."""
-    
+
     OK = "ok"
     NEEDS_REVIEW = "needs_review"
 
@@ -33,6 +33,7 @@ class Status(StrEnum):
 def status_for(issues: list[str]) -> Status:
     """The one place that decides: no problems -> OK, otherwise -> NEEDS_REVIEW."""
     return Status.OK if not issues else Status.NEEDS_REVIEW
+
 
 metadata = MetaData()
 

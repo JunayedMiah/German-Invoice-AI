@@ -82,6 +82,7 @@ def test_broken_pdf_gives_clear_error(client):
     assert r.status_code == 422
     assert "Could not read PDF" in r.json()["detail"]
 
+
 def test_unknown_status_is_rejected(client):
     r = client.get("/invoices", params={"status": "need_review"})
     assert r.status_code == 422
