@@ -77,6 +77,12 @@ The LLM reads layout C without any new rules.
 
 7. **Bad file vs. bad environment.** The batch CLI catches errors per file, so one broken PDF goes to failed/ and the rest     continue. But if the LLM server is down, every file would fail for a reason that is not its fault. So APIConnectionError    is handled separately: stop the batch, leave all files in the inbox, exit with code 1 so schedulers notice. Re-running      after starting Ollama just works. A copy-paste bug moved failed files into processed/ while the screen said "FAILED". Found only by checking where the files actually went. Now covered by a test.
 
+8. **The LLM "corrects" names it should copy.** In a test invoice the seller was spelled
+   "Müller Bürobedard GmbH" (a typo of the common word "Bürobedarf"). The LLM returned
+   "Bürobedarf" both times: it fixed a word it was supposed to copy exactly. Regex never does
+   this, and validation cannot catch it. Only the evaluation against labels found it.
+   Real company names are often not dictionary words, so this matters.
+
 ---
 
 ## SQLite vs PostgreSQL (things learned the hard way)
@@ -103,3 +109,8 @@ The LLM reads layout C without any new rules.
 
 ## test:
 - Boundary tests for the 2-cent rounding tolerance (119.02 accepted, 119.03 flagged). Changing > to >= breaks them, so the exact limit is protected.
+
+- **Speed:** Qwen 2.5 7B on a laptop CPU needs about 46 s and 1,163 tokens per invoice
+  (30 synthetic invoices in about 23 minutes). Fine for an overnight batch, too slow for
+  interactive upload. Options: smaller model, shorter prompt (the JSON schema is most of
+  the tokens), GPU or a hosted API.
