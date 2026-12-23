@@ -11,3 +11,4 @@ data/real/
 data/synthetic/
 *.egg-info/
 try_*.py
+data/check/
