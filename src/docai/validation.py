@@ -60,7 +60,11 @@ def vat_id_is_valid(vat_id: str) -> bool:
     return vat_id[:2] in EU_VAT_COUNTRIES and re.fullmatch(r"[A-Z]{2}[A-Z0-9]{8,12}", vat_id) is not None
 
 
-def check_invoice(inv: Invoice, today: date | None = None) -> list[str]:
+def appears_in(value: str, text: str) -> bool:
+    return "".join(value.split()).lower() in "".join(text.split()).lower()
+
+
+def check_invoice(inv: Invoice, today: date | None = None, text: str | None = None) -> list[str]:
     """Return a list of problems. An empty list means the invoice looks fine."""
     today = today or date.today()
     issues = []
@@ -83,5 +87,10 @@ def check_invoice(inv: Invoice, today: date | None = None) -> list[str]:
 
     if inv.seller_vat_id and not vat_id_is_valid(inv.seller_vat_id):
         issues.append("USt-IdNr. hat kein gültiges Format")
+    if text is not None:
+        if not appears_in(inv.seller_name, text):
+            issues.append("Verkäufername steht nicht so in der Rechnung")
+        if not appears_in(inv.invoice_number, text):
+            issues.append("Rechnungsnummer steht nicht so in der Rechnung")
 
     return issues

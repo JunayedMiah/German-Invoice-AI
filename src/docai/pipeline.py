@@ -37,7 +37,7 @@ def process_pdf(
     result = extractor.extract(text)
 
     # Examine Invoice whether it has issue or not
-    issues = check_invoice(result.invoice)
+    issues = check_invoice(result.invoice, text=text)
 
     # store data on Database
     new_id = store.save(file_name, file_hash, result.invoice, issues)

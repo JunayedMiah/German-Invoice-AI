@@ -63,7 +63,7 @@ def run(folder: Path, extractor_name: str) -> dict:
             correct[f] += f not in wrong
         perfect_docs += not wrong
         if not failed:
-            flagged = bool(check_invoice(invoice))
+            flagged = bool(check_invoice(invoice, text=text))
             if wrong and flagged:
                 caught += 1
             elif wrong:

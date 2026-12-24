@@ -104,3 +104,17 @@ def test_rounding_accepted_rejected(gross, should_be_flagged):
 )
 def test_vat_id_formats(vat_id, valid):
     assert vat_id_is_valid(vat_id) == valid
+
+
+@pytest.mark.parametrize(
+    "seller_name, flagged",
+    [
+        ("Müller Bürobedard GmbH", False),
+        ("Müller Bürobedarf GmbH", True),
+        ("Müller Bürobedar GmbH", True),
+    ],
+)
+def test_seller_name_must_be_printed_on_invoice(seller_name, flagged):
+    text = "Müller Bürobedard\nGmbH\nRechnungsnummer: RE-1"
+    issues = check_invoice(good_invoice(seller_name=seller_name), today=date(2026, 12, 1), text=text)
+    assert any("Verkäufername" in issue for issue in issues) == flagged

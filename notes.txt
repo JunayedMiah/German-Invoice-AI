@@ -1,4 +1,4 @@
 Split: seed 42, max 3 invoices per company
-dev:   10 invoices, 7 companies
+dev:   9 invoices, 6 companies (winsim_01 removed: no invoice number found)
 test:  15 invoices, 10 companies
 extra: 7 Amazon invoices, not used
