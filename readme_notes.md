@@ -90,6 +90,11 @@ The LLM reads layout C without any new rules.
   (net amount on retail invoices, SEPA creditor ID as VAT ID) are all caught by validation.
   Stopped here to avoid overfitting 9 documents. Cost: +10% tokens.
 
+10. **The worst error: invented amounts.** On one real invoice the amounts were an image, while the
+  rest of the PDF was normal text. The LLM never saw a total, but returned 11,899.99 instead of
+  629.53. Its invented net, VAT and gross were consistent, so every arithmetic check passed.
+  Next steps: require the gross amount to be printed in the text, and use OCR for such pages.
+
 ---
 
 ## SQLite vs PostgreSQL (things learned the hard way)
@@ -121,3 +126,21 @@ The LLM reads layout C without any new rules.
   (30 synthetic invoices in about 23 minutes). Fine for an overnight batch, too slow for
   interactive upload. Options: smaller model, shorter prompt (the JSON schema is most of
   the tokens), GPU or a hosted API.
+
+## Results on real invoices (test set, used once, code at tag eval-v1)
+
+15 invoices from 10 companies, not used while writing the prompt.
+
+| | Regex baseline | Qwen 2.5 7B (local) |
+| --- | --- | --- |
+| Field accuracy | 0% | 92.7% |
+| Fully correct invoices | 0 / 15 | 7 / 15 |
+| Wrong, sent to review | - | 5 |
+| Wrong, saved as "ok" | - | 3 |
+| Correct, but sent to review | - | 0 |
+
+- First run: 90.7% and 4/15. Three label errors were then corrected from the PDFs;
+  prompt, code and validation stayed unchanged.
+- German invoices: 7/10 fully correct. English: 0/5 (only two companies).
+- About 58-74 s per invoice on a laptop.
+- Conclusion: it reduces manual work, but is not safe to run without human checks yet.
