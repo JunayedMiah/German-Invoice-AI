@@ -1,0 +1,4 @@
+Split: seed 42, max 3 invoices per company
+dev:   10 invoices, 7 companies
+test:  15 invoices, 10 companies
+extra: 7 Amazon invoices, not used

@@ -6,7 +6,7 @@ import pytest
 from docai.pdf_text import pdf_to_text
 from docai.regex_extractor import extract_with_regex, parse_german_amount
 from docai.schema import ExtractionError, Invoice
-from docai.validation import check_invoice, iban_is_valid
+from docai.validation import check_invoice, iban_is_valid, vat_id_is_valid
 
 
 def good_invoice(**changes) -> Invoice:
@@ -85,3 +85,22 @@ def test_rounding_accepted_rejected(gross, should_be_flagged):
     issues = check_invoice(invoice, today=date(2026, 12, 1))
     flagged = any("Brutto" in issue for issue in issues)
     assert flagged == should_be_flagged
+
+
+@pytest.mark.parametrize(
+    "vat_id, valid",
+    [
+        ("DE123456789", True),
+        ("DE 123 456 789", True),  # spaces are ignored
+        ("NL123456789B01", True),
+        ("ESB12345678", True),
+        ("LU12345678", True),
+        ("IE1234567X", True),
+        ("DE12345678", False),  # German, but only 8 digits
+        ("DE26ZZZ00000006194", False),  # SEPA creditor ID, not a VAT ID
+        ("GB123456789", False),  # not in the EU since Brexit
+        ("XX123456789", False),
+    ],
+)
+def test_vat_id_formats(vat_id, valid):
+    assert vat_id_is_valid(vat_id) == valid

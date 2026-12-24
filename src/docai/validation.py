@@ -8,6 +8,36 @@ from .schema import Invoice
 
 TOLERANCE = Decimal("0.02")  # allow 2 cents of rounding difference
 GERMAN_VAT_RATES = {Decimal("0"), Decimal("7"), Decimal("19")}
+EU_VAT_COUNTRIES = {
+    "AT",
+    "BE",
+    "BG",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "EL",
+    "ES",
+    "FI",
+    "FR",
+    "HR",
+    "HU",
+    "IE",
+    "IT",
+    "LT",
+    "LU",
+    "LV",
+    "MT",
+    "NL",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SI",
+    "SK",
+    "XI",
+}
 
 
 def iban_is_valid(iban: str) -> bool:
@@ -19,6 +49,15 @@ def iban_is_valid(iban: str) -> bool:
     rearranged = iban[4:] + iban[:4]
     as_number = "".join(str(int(ch, 36)) for ch in rearranged)
     return int(as_number) % 97 == 1
+
+
+def vat_id_is_valid(vat_id: str) -> bool:
+    """German VAT IDs strictly (DE + 9 digits). Other EU countries has country code plus 8 to 12 letters
+    or digits. This checks the format only, not that the ID exists."""
+    vat_id = vat_id.replace(" ", "").upper()
+    if vat_id.startswith("DE"):
+        return re.fullmatch(r"DE\d{9}", vat_id) is not None
+    return vat_id[:2] in EU_VAT_COUNTRIES and re.fullmatch(r"[A-Z]{2}[A-Z0-9]{8,12}", vat_id) is not None
 
 
 def check_invoice(inv: Invoice, today: date | None = None) -> list[str]:
@@ -42,7 +81,7 @@ def check_invoice(inv: Invoice, today: date | None = None) -> list[str]:
     if inv.iban and not iban_is_valid(inv.iban):
         issues.append("IBAN ist ungültig (Prüfsumme falsch)")
 
-    if inv.seller_vat_id and not re.fullmatch(r"DE\d{9}", inv.seller_vat_id):
+    if inv.seller_vat_id and not vat_id_is_valid(inv.seller_vat_id):
         issues.append("USt-IdNr. hat kein gültiges Format")
 
     return issues
