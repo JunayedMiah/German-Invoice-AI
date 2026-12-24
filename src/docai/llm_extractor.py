@@ -19,6 +19,13 @@ Regeln:
 - Datum im Format YYYY-MM-DD.
 - vat_rate in Prozent, z.B. 19.
 - IBAN und USt-IdNr. ohne Leerzeichen.
+- net_amount, vat_amount und gross_amount sind die Endsummen der ganzen Rechnung,
+  inklusive Versandkosten und abzüglich Rabatte. gross_amount ist der zu zahlende Betrag.
+- Preise mit "inkl. MwSt." sind Bruttopreise. Steht kein Nettobetrag auf der Rechnung,
+  dann net_amount = gross_amount - vat_amount.
+- seller_vat_id ist nur die USt-IdNr. (Umsatzsteuer-Identifikationsnummer). Nicht die
+  Gläubiger-Identifikationsnummer, Steuernummer, WEEE-Nummer oder Handelsregisternummer.
+- Namen und Nummern genau so übernehmen, wie sie in der Rechnung stehen. Nichts korrigieren.
 - Wenn ein Feld nicht in der Rechnung steht: null. Erfinde nichts."""
 
 
