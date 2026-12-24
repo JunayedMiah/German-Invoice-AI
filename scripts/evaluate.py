@@ -15,6 +15,7 @@ from docai.llm_extractor import LLMExtractor
 from docai.pdf_text import pdf_to_text
 from docai.regex_extractor import extract_with_regex
 from docai.schema import FIELDS
+from docai.validation import check_invoice
 
 
 def normalise(value) -> str | None:
@@ -33,6 +34,7 @@ def run(folder: Path, extractor_name: str) -> dict:
     correct = {f: 0 for f in FIELDS}
     perfect_docs = failed_docs = prompt_tokens = completion_tokens = 0
     seconds = 0.0
+    caught = silent = false_alarm = 0
 
     for file_name, truth in labels.items():
         text = pdf_to_text((folder / file_name).read_bytes())
@@ -41,13 +43,14 @@ def run(folder: Path, extractor_name: str) -> dict:
         try:
             if llm:
                 result = llm.extract(text)
-                predicted = result.invoice.model_dump(mode="json")
+                invoice = result.invoice
                 prompt_tokens += result.prompt_tokens
                 completion_tokens += result.completion_tokens
             else:
-                predicted = extract_with_regex(text).model_dump(mode="json")
+                invoice = extract_with_regex(text)
+            predicted = invoice.model_dump(mode="json")
         except Exception as e:  # a failed document counts as all fields wrong
-            print(f" {file_name}: failed ({type(e).__name__})")
+            print(f"   {file_name}: failed ({type(e).__name__}: {e})")
             predicted = {}
             failed = True
             failed_docs += 1
@@ -59,6 +62,15 @@ def run(folder: Path, extractor_name: str) -> dict:
         for f in FIELDS:
             correct[f] += f not in wrong
         perfect_docs += not wrong
+        if not failed:
+            flagged = bool(check_invoice(invoice))
+            if wrong and flagged:
+                caught += 1
+            elif wrong:
+                silent += 1
+                print(f"   {file_name}: Silent Error, wrong but would be saved as ok")
+            elif flagged:
+                false_alarm += 1
         if wrong and predicted:
             print(f" {file_name}: wrong {wrong}")
             for f in wrong:
@@ -72,6 +84,9 @@ def run(folder: Path, extractor_name: str) -> dict:
         "overall_field_accuracy": round(sum(correct.values()) / (n * len(FIELDS)), 3),
         "documents_fully_correct": round(perfect_docs / n, 3),
         "documents_failed": failed_docs,
+        "wrong_and_flagged": caught,
+        "wrong_but_ok": silent,
+        "correct_but_flagged": false_alarm,
         "avg_seconds_per_document": round(seconds / n, 2),
         "avg_tokens_per_document": round((prompt_tokens + completion_tokens) / n) if llm else 0,
     }
