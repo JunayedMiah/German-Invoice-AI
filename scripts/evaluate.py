@@ -37,6 +37,7 @@ def run(folder: Path, extractor_name: str) -> dict:
     for file_name, truth in labels.items():
         text = pdf_to_text((folder / file_name).read_bytes())
         start = time.perf_counter()
+        failed = False
         try:
             if llm:
                 result = llm.extract(text)
@@ -48,10 +49,13 @@ def run(folder: Path, extractor_name: str) -> dict:
         except Exception as e:  # a failed document counts as all fields wrong
             print(f" {file_name}: failed ({type(e).__name__})")
             predicted = {}
+            failed = True
             failed_docs += 1
         seconds += time.perf_counter() - start
-
-        wrong = [f for f in FIELDS if normalise(predicted.get(f)) != normalise(truth.get(f))]
+        if failed:
+            wrong = list(FIELDS)
+        else:
+            wrong = [f for f in FIELDS if normalise(predicted.get(f)) != normalise(truth.get(f))]
         for f in FIELDS:
             correct[f] += f not in wrong
         perfect_docs += not wrong
