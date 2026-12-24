@@ -41,6 +41,8 @@ The LLM reads layout C without any new rules.
   model nothing leaves the machine. Switching to OpenAI is a `.env` change, no code change.
 - **Dependency injection for testability.** The LLM client, the database and "today" can be passed in,
   so tests run offline, free and deterministic with a fake LLM client (21 tests).
+- On real invoices, regex failed on all 9 dev documents, mostly on the amounts
+  (VAT amount missing in 8/9, net in 7/9): every shop writes totals differently.
 
 ---
 
@@ -82,6 +84,11 @@ The LLM reads layout C without any new rules.
    "Bürobedarf" both times: it fixed a word it was supposed to copy exactly. Regex never does
    this, and validation cannot catch it. Only the evaluation against labels found it.
    Real company names are often not dictionary words, so this matters.
+
+9. **Prompt iteration on the dev set (9 real invoices):** fully correct 5/9 -> 6/9, field
+  accuracy 93.3% -> 96.7%, no regressions, 0 silent errors before and after. Remaining errors
+  (net amount on retail invoices, SEPA creditor ID as VAT ID) are all caught by validation.
+  Stopped here to avoid overfitting 9 documents. Cost: +10% tokens.
 
 ---
 
