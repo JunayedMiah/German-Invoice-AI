@@ -121,6 +121,11 @@ python -m docai.cli data/inbox
 Finished files move to `processed/`, unreadable ones to `failed/`. If the LLM server is down, the
 batch stops and the remaining files stay in the inbox.
 
+**With Docker** (Ollama must be running on your computer):
+
+```bash
+docker compose up --build
+```
 **Tests** (no LLM needed, a few seconds):
 
 ```bash
@@ -171,7 +176,7 @@ python scripts/evaluate.py data/synthetic --extractor llm
   new invoices
 - OCR for scanned pages and images
 - Read embedded ZUGFeRD data directly and use the LLM only when there is none
-- Docker setup and automatic processing of e-mail attachments with n8n
+- Automatic processing of e-mail attachments with n8n
 
 ## Tech stack
 

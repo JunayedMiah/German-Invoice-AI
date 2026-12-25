@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.vscode
+.env
+data
+tests
+scripts
+**/__pycache__
+**/*.egg-info
+*.md
+notes.txt
+try_*.py

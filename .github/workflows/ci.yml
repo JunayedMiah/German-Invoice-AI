@@ -27,3 +27,6 @@ jobs:
         
       - name: Test
         run: pytest -v
+      
+      - name: Build Docker image
+        run: docker build -t german-invoice-ai .
