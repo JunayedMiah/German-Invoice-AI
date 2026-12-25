@@ -133,7 +133,7 @@ docker compose up --build
 docker compose --profile n8n up -d
 ```
 
-Open http://localhost:5678, import `n8n/invoice-from-email.json` and add your own IMAP and Telegram
+Open http://localhost:5678, import `n8n/Invoice-from-email.json` and add your own IMAP and Telegram
 credentials. n8n then reads new e-mails, sends the PDF to the API and notifies you on Telegram if an
 invoice needs review or could not be processed. The message contains only the invoice ID and the
 reason, no names or amounts.
