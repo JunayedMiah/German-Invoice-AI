@@ -1,0 +1,233 @@
+{
+  "name": "Invoice from email",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/invoices",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "attachment_0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "0fc63020-b2af-44ed-a329-4f6b16018350",
+      "name": "HTTP Request",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "285c28a5-3f53-4524-9331-c1cca61e0573",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "needs_review",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "b86fdec6-9b0e-4f8f-a7aa-9f9b3501b3c9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_CHAT_ID",
+        "text": "=Rechnung #{{ $json.id }} bitte prüfen: {{ $json.issues.join(\", \") }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "d47758b9-9b5d-41b8-a41f-7186097f4444",
+      "name": "Send a text message",
+      "webhookId": "cf2f02df-1504-4ee9-888f-5627584d6c0a",
+      "credentials": {
+        "telegramApi": {
+          "id": "Y6k22AEhUjHnNVn7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "downloadAttachments": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bd6cabc4-bfe6-43e0-8ba4-150baf0515e4",
+      "name": "Email Trigger (IMAP)",
+      "credentials": {
+        "imap": {
+          "id": "sRUohAHdDxG6PrDU",
+          "name": "IMAP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5f4817ad-16fd-4fcb-9ab2-ec312ac5a4c7",
+              "leftValue": "={{ $binary.attachment_0?.fileExtension ?? \"\" }}",
+              "rightValue": "pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9fcaef31-f34a-46ea-91cb-1ddb3ae8aae5",
+      "name": "Is PDF"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_CHAT_ID",
+        "text": "=Eine Rechnung konnte nicht verarbeitet werden. Bitte Postfach prüfen.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        224
+      ],
+      "id": "21b8305f-82c5-48e3-b2f7-6b2fc5da8145",
+      "name": "Send a text message1",
+      "webhookId": "bb5956c4-a237-4f5a-8175-41a9b8c78643",
+      "credentials": {
+        "telegramApi": {
+          "id": "Y6k22AEhUjHnNVn7",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Is PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is PDF": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2b8769fe-5e07-4962-819c-ae41efc2789f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b4978380bf1ec3b1d17fa3ef3d2ab9bc0d8a9f4d0d6c5185d99d56d97807dee3"
+  },
+  "nodeGroups": [],
+  "id": "UodkdNsi3ms4554i",
+  "tags": []
+}
