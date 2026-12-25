@@ -12,3 +12,5 @@ data/synthetic/
 *.egg-info/
 try_*.py
 data/check/
+readme_notes.md
+notes.txt
