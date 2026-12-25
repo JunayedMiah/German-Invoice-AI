@@ -126,6 +126,17 @@ batch stops and the remaining files stay in the inbox.
 ```bash
 docker compose up --build
 ```
+
+**Invoices by e-mail (n8n):**
+
+```bash
+docker compose --profile n8n up -d
+```
+
+Open http://localhost:5678, import `n8n/invoice-from-email.json` and add your own IMAP and Telegram
+credentials. n8n then reads new e-mails, sends the PDF to the API and notifies you on Telegram if an
+invoice needs review or could not be processed. The message contains only the invoice ID and the
+reason, no names or amounts.
 **Tests** (no LLM needed, a few seconds):
 
 ```bash
@@ -176,7 +187,6 @@ python scripts/evaluate.py data/synthetic --extractor llm
   new invoices
 - OCR for scanned pages and images
 - Read embedded ZUGFeRD data directly and use the LLM only when there is none
-- Automatic processing of e-mail attachments with n8n
 
 ## Tech stack
 
